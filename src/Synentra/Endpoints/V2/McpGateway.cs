@@ -80,7 +80,7 @@ public sealed class McpGateway : EndpointGroupBase
                     return RpcError(id, -32602, $"Unsupported protocol version. Synentra requires {ProtocolVersion}.");
 
                 await revisions.ReloadAsync(ct);
-                if (manifests.ActiveBundle?.Spec.Targets.Any(x => x.Id == serverId && x.AdapterRef == "mcp") != true)
+                if (manifests.ActiveBundle?.Spec.Targets.Any(x => x.Id == serverId && x.AdapterRef == "adapter/mcp") != true)
                     return RpcError(id, -32602, "Unknown MCP server route.");
 
                 var sessionId = sessions.Create(serverId, principal.AgentId, principal.SecurityScope);
