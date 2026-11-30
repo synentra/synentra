@@ -7,7 +7,7 @@ using Synentra.Domain.Invocations.ValueObjects;
 
 namespace Synentra.Persistence.Serialization;
 
-internal static class AggregateReader
+public static class AggregateReader
 {
     private static T Read<T>(JsonElement e, string key) => e.GetProperty(key).Deserialize<T>(PayloadCodec.Json)!;
 
