@@ -18,6 +18,7 @@
     <Project Path="tests/Synentra.Application.UnitTests/Synentra.Application.UnitTests.csproj" />
     <Project Path="tests/Synentra.Diagnostics.UnitTests/Synentra.Diagnostics.UnitTests.csproj" Id="0cc5ef43-1bde-4082-af41-defeb42dd651" />
     <Project Path="tests/Synentra.Domain.UnitTests/Synentra.Domain.UnitTests.csproj" />
+    <Project Path="tests/Synentra.Persistence.UnitTests/Synentra.Persistence.UnitTests.csproj" />
     <Project Path="tests/Synentra.UnitTests/Synentra.UnitTests.csproj" />
   </Folder>
 </Solution>
