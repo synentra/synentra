@@ -45,7 +45,7 @@ public class LoggerFactory: ILoggerFactory
         config.WriteTo.Console(
             restrictedToMinimumLevel: LogEventLevel.Information,
             outputTemplate:
-                "[{Timestamp:dd/MMM/yyyy HH:mm:ss.fff} {Level:u3}] [{MachineName}] [{ProcessName}:{ProcessId}] [{SourceContext}] {Message:lj}{NewLine}{Exception}"
+                "[{Timestamp:dd/MMM/yyyy HH:mm:ss.fff} {Level:u3}] [{MachineName}] [{SourceContext}] {Message:lj}{NewLine}{Exception}"
         );
     }
 
