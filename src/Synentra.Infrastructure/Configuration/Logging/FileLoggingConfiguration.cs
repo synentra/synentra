@@ -2,7 +2,7 @@
 
 public sealed record FileLoggingConfiguration
 {
-    public bool Enabled { get; set; } = true;
+    public bool Enabled { get; set; } = false;
     public string LogLevel { get; init; } = "Information";
     public string? LogPath { get; init; }
     public string? RollingInterval { get; init; }
