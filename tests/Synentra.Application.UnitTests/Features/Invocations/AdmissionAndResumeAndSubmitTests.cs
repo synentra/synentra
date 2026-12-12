@@ -61,7 +61,7 @@ public sealed class AdmissionAndResumeAndSubmitTests
     }
 
     private AdmissionService CreateAdmissionService() => new(
-        _grants, _approvals, _claims, _records, _invocations, _audit, _outbox, _trust, _admissionLogger, _uow, _snapshots, _revisions);
+        _grants, _claims, _records, _invocations, _audit, _outbox, _trust, _admissionLogger, _uow, _snapshots, _revisions);
 
     [Fact]
     public async Task AdmissionService_WhenDecisionIsNotAllow_ShouldReturnNotAdmitted()
@@ -151,11 +151,9 @@ public sealed class AdmissionAndResumeAndSubmitTests
         innerNormalizer.NormalizeAsync(Arg.Any<NormalizationInput>(), Arg.Any<CanonicalPrincipal>(), Arg.Any<CancellationToken>())
             .Returns(rawInvocation);
 
-        var manifests = Substitute.For<IManifestProvider>();
-        var registry = Substitute.For<IOperationRegistry>();
         var canonical = new CanonicalJsonService();
 
-        var sut = new InvocationNormalizer(new[] { innerNormalizer }, manifests, canonical, registry);
+        var sut = new InvocationNormalizer(new[] { innerNormalizer }, canonical);
         var input = new NormalizationInput("orders.create", "orders-http", null, new Dictionary<string, object>(), new Dictionary<string, string>(), new Dictionary<string, string>(), "k1", null);
         var normalized = await sut.NormalizeAsync(IntentModality.Http, input, TestDataBuilder.CreatePrincipal(), TestContext.Current.CancellationToken);
 
@@ -223,7 +221,7 @@ public sealed class AdmissionAndResumeAndSubmitTests
             .Returns(mutationInv);
 
         var canonical = new CanonicalJsonService();
-        var normalizer = new InvocationNormalizer(new[] { innerNormalizer }, Substitute.For<IManifestProvider>(), canonical, Substitute.For<IOperationRegistry>());
+        var normalizer = new InvocationNormalizer(new[] { innerNormalizer }, canonical);
         var handler = new SubmitInvocationCommandHandler(
             normalizer,
             Substitute.For<IInvocationEvaluator>(),
@@ -255,7 +253,7 @@ public sealed class AdmissionAndResumeAndSubmitTests
             .Returns(inv);
 
         var canonical = new CanonicalJsonService();
-        var normalizer = new InvocationNormalizer(new[] { innerNormalizer }, Substitute.For<IManifestProvider>(), canonical, Substitute.For<IOperationRegistry>());
+        var normalizer = new InvocationNormalizer(new[] { innerNormalizer }, canonical);
         var idempotencyStore = Substitute.For<IIdempotencyStore>();
 
         // Compute expected input digest via a first run or matching digest
@@ -299,7 +297,7 @@ public sealed class AdmissionAndResumeAndSubmitTests
             .Returns(inv);
 
         var canonical = new CanonicalJsonService();
-        var normalizer = new InvocationNormalizer(new[] { innerNormalizer }, Substitute.For<IManifestProvider>(), canonical, Substitute.For<IOperationRegistry>());
+        var normalizer = new InvocationNormalizer(new[] { innerNormalizer }, canonical);
         var evaluator = Substitute.For<IInvocationEvaluator>();
         evaluator.EvaluateAsync(Arg.Any<ToolInvocation>(), Arg.Any<CancellationToken>())
             .Returns(ExecutionDecision.Allow(new[] { "SIM_ALLOW" }, policyRevision: "pol-1"));
