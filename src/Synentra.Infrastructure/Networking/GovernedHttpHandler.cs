@@ -13,7 +13,7 @@ public sealed class GovernedHttpHandler(
     AuthorizedHttpTarget? authorizedTarget = null,
     bool requiresHttps = true) : DelegatingHandler(CreateSockets(options))
 {
-    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct = default)
     {
         var uri = request.RequestUri
         ?? throw new SecurityException("Missing destination URI.");
