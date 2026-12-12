@@ -30,9 +30,10 @@
 		<PackageReference Include="ModelContextProtocol" Version="1.0.0" />
 		<PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.27.1" />
 		<PackageReference Include="Microsoft.ML.OnnxRuntime.Extensions" Version="0.14.0" />
+		<PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
 	</ItemGroup>
 	<ItemGroup>
 	  <ProjectReference Include="..\Synentra.Application\Synentra.Application.csproj" />
 	  <ProjectReference Include="..\Synentra.Persistence\Synentra.Persistence.csproj" />
 	</ItemGroup>
-</Project>
+</Project> 
