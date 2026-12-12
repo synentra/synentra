@@ -7,8 +7,9 @@ using Synentra.Application.Features.Invocations.Contracts;
 namespace Synentra.Persistence.Features.Invocations;
 
 public sealed class IdempotencyStore(
-    IDbContextFactory<SynentraDbContext> dbFactory, 
-    IUnitOfWork work) : IIdempotencyStore
+    IDbContextFactory<SynentraDbContext> dbFactory,
+    IUnitOfWork work,
+    IDbContextScope scope) : IIdempotencyStore
 {
     private static IdempotencyEntry Map(IdempotencyEntity r) 
         => new(r.Id, r.SecurityScope, 
@@ -31,7 +32,7 @@ public sealed class IdempotencyStore(
         if (expiresAt <= DateTimeOffset.UtcNow)
             throw new ArgumentOutOfRangeException(nameof(expiresAt));
 
-        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        var db = scope.Current;
         var hash = Keys.Of(securityScope, actorId, operationId, key);
         var row = await db.Idempotencies.SingleOrDefaultAsync(x => x.ScopeKey == hash, token);
         if (row is not null && row.ExpiresAt > Keys.Now)
