@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Synentra.Application.Common.Versioning;
 
@@ -50,9 +50,14 @@ public abstract class BaseDatabaseInitializer<TDbContext> : IDatabaseInitializer
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT schema_version FROM synentra_compatibility WHERE id = 1";
         var value = await command.ExecuteScalarAsync(ct);
+
         if (value is null or DBNull)
         {
-            command.CommandText = $"INSERT INTO synentra_compatibility (id, schema_version) VALUES (1, {CompatibilityPolicy.CurrentPersistenceSchemaVersion})";
+            command.CommandText = "INSERT INTO synentra_compatibility (id, schema_version) VALUES (1, @schemaVersion)";
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = "@schemaVersion";
+            parameter.Value = CompatibilityPolicy.CurrentPersistenceSchemaVersion;
+            command.Parameters.Add(parameter);
             await command.ExecuteNonQueryAsync(ct);
             return;
         }
