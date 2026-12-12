@@ -1,5 +1,6 @@
 using Synentra.Domain.Security.ValueObjects;
 using Synentra.Infrastructure.Features.Secrets;
+using System.Collections.Frozen;
 
 namespace Synentra.Infrastructure.Configuration.Secrets;
 
@@ -13,36 +14,36 @@ public class SecretsConfiguration : ISynentraConfiguration
     public SecretCacheOptions Cache { get; set; } = new();
     public Dictionary<string, SecretDeclaration> Bindings { get; set; } = new(StringComparer.Ordinal);
 
-    public static readonly HashSet<string> CredentialProviders = new(StringComparer.Ordinal)
+    public static readonly FrozenSet<string> CredentialProviders = new[]
     {
         "credential/localvault",
         "credential/hashicorp-vault",
         "credential/azure-keyvault",
         "credential/aws-secrets"
-    };
+    }.ToFrozenSet(StringComparer.Ordinal);
 
-    public static readonly HashSet<string> RemoteProviders = new(StringComparer.Ordinal)
+    public static readonly FrozenSet<string> RemoteProviders = new[]
     {
         "localvault",
         "hashicorpvault",
         "azurekeyvault",
         "awssecrets"
-    };
+    }.ToFrozenSet(StringComparer.Ordinal);
 
-    public static readonly HashSet<string> DatabaseKeys = new(StringComparer.OrdinalIgnoreCase)
+    public static readonly FrozenSet<string> DatabaseKeys = new[]
     {
         "Persistence:Providers:Sqlite:ConnectionString",
         "Persistence:Providers:Postgres:ConnectionString"
-    };
+    }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
-    public static readonly HashSet<string> MetadataKeys = new(StringComparer.OrdinalIgnoreCase)
+    public static readonly FrozenSet<string> MetadataKeys = new[]
     {
         "DataProtection:KeyRingPath",
         "DataProtection:Certificate:Path"
-    };
+    }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     // These keys must match the bound property names on the provider classes.
-    public static readonly HashSet<string> BootstrapKeys = new(StringComparer.OrdinalIgnoreCase)
+    public static readonly FrozenSet<string> BootstrapKeys = new[]
     {
         "Persistence:Providers:Sqlite:ConnectionString",
         "Persistence:Providers:Postgres:ConnectionString",
@@ -54,13 +55,13 @@ public class SecretsConfiguration : ISynentraConfiguration
         "Secrets:Providers:AwsSecrets:SessionToken",
         "Secrets:Providers:AzureKeyVault:ClientSecret",
         "Secrets:Providers:HashiCorpVault:Token"
-    };
+    }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
-    public static readonly HashSet<string> StartupKeys = new(StringComparer.OrdinalIgnoreCase)
+    public static readonly FrozenSet<string> StartupKeys = new[]
     {
         "Identity:Ldap:ServicePassword",
         "Policy:Providers:Opa:OpaBearerToken"
-    };
+    }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     public static bool IsStartupKey(string key) => StartupKeys.Contains(key);
 
