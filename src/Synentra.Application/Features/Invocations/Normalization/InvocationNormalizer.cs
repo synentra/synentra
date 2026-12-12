@@ -2,23 +2,18 @@ using Synentra.Domain.Governance.Intent;
 using Synentra.Domain.Invocations;
 using Synentra.Domain.Security.ValueObjects;
 using Synentra.Application.Common.Serialization;
-using Synentra.Application.Features.Manifests.Contracts;
 
 namespace Synentra.Application.Features.Invocations.Normalization;
 
 public sealed class InvocationNormalizer
 {
     private readonly IReadOnlyList<IInvocationNormalizer> _normalizers;
-    private readonly IManifestProvider _manifests;
     private readonly CanonicalJsonService _canonical;
-    private readonly IOperationRegistry _registry;
 
-    public InvocationNormalizer(IEnumerable<IInvocationNormalizer> normalizers, IManifestProvider manifests, CanonicalJsonService canonical, IOperationRegistry registry)
+    public InvocationNormalizer(IEnumerable<IInvocationNormalizer> normalizers, CanonicalJsonService canonical)
     {
         _normalizers = normalizers.ToList();
-        _manifests = manifests;
         _canonical = canonical;
-        _registry = registry;
     }
 
     public async Task<ToolInvocation> NormalizeAsync(

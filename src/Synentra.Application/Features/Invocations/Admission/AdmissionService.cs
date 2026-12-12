@@ -23,7 +23,6 @@ public sealed class AdmissionService : IExecutionAdmission
     private readonly IExecutionSnapshotFactory _snapshots;
     private static readonly TimeSpan DefaultClaimTtl = TimeSpan.FromSeconds(60);
     private readonly IGrantStore _grants;
-    private readonly IApprovalStore _approvals;
     private readonly IExecutionClaimStore _claims;
     private readonly IExecutionRecordStore _records;
     private readonly IInvocationStore _invocations;
@@ -34,7 +33,6 @@ public sealed class AdmissionService : IExecutionAdmission
 
     public AdmissionService(
         IGrantStore grants,
-        IApprovalStore approvals,
         IExecutionClaimStore claims,
         IExecutionRecordStore records,
         IInvocationStore invocations,
@@ -50,7 +48,6 @@ public sealed class AdmissionService : IExecutionAdmission
         _snapshots = snapshots;
         _revisions = revisions;
         _grants = grants;
-        _approvals = approvals;
         _claims = claims;
         _records = records;
         _invocations = invocations;
@@ -61,22 +58,22 @@ public sealed class AdmissionService : IExecutionAdmission
     }
 
     public Task<AdmissionResult> AdmitAsync(
-        ExecutionDecision decision, 
-        ToolInvocation invocation, 
-        CancellationToken ct) 
+        ExecutionDecision decision,
+        ToolInvocation invocation,
+        CancellationToken ct = default)
         => _work.ExecuteAsync(token => AdmitCoreAsync(decision, invocation, token), result => result.Admitted, ct);
 
     private async Task<AdmissionResult> AdmitCoreAsync(
-        ExecutionDecision decision, 
-        ToolInvocation invocation, 
+        ExecutionDecision decision,
+        ToolInvocation invocation,
         CancellationToken ct)
     {
         if (decision.Outcome != DecisionOutcome.Allow)
             return AdmissionResult.NotAdmitted(decision);
 
         await _revisions.ReloadAsync(ct);
-        if (decision.ExpiresAt <= DateTimeOffset.UtcNow || 
-            string.IsNullOrEmpty(decision.Evidence.ManifestRevision) || 
+        if (decision.ExpiresAt <= DateTimeOffset.UtcNow ||
+            string.IsNullOrEmpty(decision.Evidence.ManifestRevision) ||
             decision.Evidence.ManifestRevision != _revisions.ActiveRevision)
             return AdmissionResult.NotAdmitted(ExecutionDecision.Deny(new[] { "DECISION_EXPIRED_OR_MANIFEST_CHANGED" }));
 
@@ -120,28 +117,28 @@ public sealed class AdmissionService : IExecutionAdmission
             // Persist audit + enqueue dispatch
             await _audit.AppendAsync(
                 new AuditEntry(
-                    Guid.NewGuid().ToString("N"), 
-                    "admission", 
-                    invocation.AuthenticatedAgentId, 
-                    invocation.SecurityScope, 
+                    Guid.NewGuid().ToString("N"),
+                    "admission",
+                    invocation.AuthenticatedAgentId,
+                    invocation.SecurityScope,
                     invocation.OperationId.Value,
                     invocation.BindingId,
-                    invocation.TargetId, 
+                    invocation.TargetId,
                     invocation.Id.ToString(),
-                    invocation.Digest.Value, 
-                    decision.PolicyRevision, 
-                    null, 
+                    invocation.Digest.Value,
+                    decision.PolicyRevision,
+                    null,
                     new Dictionary<string, string> { ["claimId"] = claimId },
-                    DateTimeOffset.UtcNow), 
+                    DateTimeOffset.UtcNow),
                 ct);
 
             await _outbox.EnqueueAsync(
                 new DispatchCommand(
-                    invocation.Id.ToString(), 
-                    claimId, 
+                    invocation.Id.ToString(),
+                    claimId,
                     executionRecord.Id,
-                    await _snapshots.CreateAsync(invocation, decision.Evidence.Resources, ct), 
-                    _revisions.ActiveRevision), 
+                    await _snapshots.CreateAsync(invocation, decision.Evidence.Resources, ct),
+                    _revisions.ActiveRevision),
                 ct);
 
             return AdmissionResult.CreateAdmitted(claimId, decision);

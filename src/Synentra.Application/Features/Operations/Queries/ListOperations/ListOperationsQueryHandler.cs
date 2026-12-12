@@ -15,7 +15,7 @@ public sealed class ListOperationsQueryHandler(
         await revisions.ReloadAsync(cancellationToken);
         var bundle = manifests.ActiveBundle;
         if (bundle is null) 
-            return PaginatedResult<OperationDto>.Empty(request.PageRequest);
+            return await PaginatedResult<OperationDto>.EmptyAsync(request.PageRequest);
 
         var operations = bundle.Spec.Operations
             .Where(op => !bundle.Spec.Restrictions.Any(r => IsHardDenied(r, request.AgentId, op.Id, op.Family)));
