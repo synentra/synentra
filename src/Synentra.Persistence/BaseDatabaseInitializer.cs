@@ -50,9 +50,14 @@ public abstract class BaseDatabaseInitializer<TDbContext> : IDatabaseInitializer
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT schema_version FROM synentra_compatibility WHERE id = 1";
         var value = await command.ExecuteScalarAsync(ct);
+
         if (value is null or DBNull)
         {
-            command.CommandText = "INSERT INTO synentra_compatibility (id, schema_version) VALUES (1, @schemaVersion)";`n            var parameter = command.CreateParameter();`n            parameter.ParameterName = "@schemaVersion";`n            parameter.Value = CompatibilityPolicy.CurrentPersistenceSchemaVersion;`n            command.Parameters.Add(parameter);
+            command.CommandText = "INSERT INTO synentra_compatibility (id, schema_version) VALUES (1, @schemaVersion)";
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = "@schemaVersion";
+            parameter.Value = CompatibilityPolicy.CurrentPersistenceSchemaVersion;
+            command.Parameters.Add(parameter);
             await command.ExecuteNonQueryAsync(ct);
             return;
         }
