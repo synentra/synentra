@@ -55,7 +55,7 @@ public sealed class DecisionEngine : IInvocationEvaluator
         _log = log;
     }
 
-    public async Task<ExecutionDecision> EvaluateAsync(ToolInvocation invocation, CancellationToken ct)
+    public async Task<ExecutionDecision> EvaluateAsync(ToolInvocation invocation, CancellationToken ct = default)
     {
         await _revisions.ReloadAsync(ct);
         var bundle = _manifests.ActiveBundle;
