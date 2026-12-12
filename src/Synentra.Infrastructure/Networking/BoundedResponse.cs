@@ -17,7 +17,7 @@ public static class BoundedResponse
             if (output.Length + count > maximumBytes)
                 throw new InvalidDataException("Response limit exceeded.");
 
-            output.Write(buffer, 0, count);
+            await output.WriteAsync(buffer.AsMemory(0, count), ct);
         }
 
         return output.ToArray();
